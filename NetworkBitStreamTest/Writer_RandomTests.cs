@@ -8,7 +8,7 @@ namespace NetworkBitStreamTest
         [TestMethod]
         public void SimpleTest()
         {
-            var writer = new ReferenceBitStream();
+            var writer = new ReferenceBitWriter();
             writer.WriteInt(-1);
             Wirter_SimpleTests.Print(writer.ToArray());
             CollectionAssert.AreEqual(new byte[4] { 0xFF, 0xFF, 0xFF, 0xFF }, writer.ToArray());
@@ -17,7 +17,7 @@ namespace NetworkBitStreamTest
         [TestMethod]
         public void RandomTest_OnlyInt()
         {
-            var refWriter = new ReferenceBitStream();
+            var refWriter = new ReferenceBitWriter();
             var writer = new NetworkBitWriter();
             var random = new Random();
             int count = random.Next(100, 200);
@@ -41,7 +41,7 @@ namespace NetworkBitStreamTest
         [TestMethod]
         public void RandomTest_MixInteger()
         {
-            var refWriter = new ReferenceBitStream();
+            var refWriter = new ReferenceBitWriter();
             var writer = new NetworkBitWriter();
             var random = new Random();
             int count = random.Next(10000, 20000);

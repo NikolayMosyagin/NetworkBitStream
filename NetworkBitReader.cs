@@ -48,6 +48,49 @@
             //return value;
         }
 
+        public long ReadLong()
+        {
+            long value = 0;
+            int count = 0;
+            while (count < 8)
+            {
+                long b = this.ReadInternal(8);
+                b <<= 8 * count;
+                value |= b;
+                count++;
+            }
+            return value;
+        }
+
+        public long ReadLong(int bitCount = 64)
+        {
+            if (bitCount <= 0)
+            {
+                return 0L;
+            }
+            if (bitCount >= 64)
+            {
+                return this.ReadLong();
+            }
+            long value = 0;
+            int count = 0;
+            while (bitCount >= 8)
+            {
+                long b = this.ReadInternal(8);
+                b <<= 8 * count;
+                value |= b;
+                bitCount -= 8;
+                count++;
+            }
+            if (bitCount > 0)
+            {
+                long b = this.ReadInternal(bitCount);
+                b <<= 8 * count;
+                value |= b;
+            }
+            return value;
+        }
+
         public int ReadInt()
         {
             int value = 0;
@@ -88,5 +131,66 @@
             return value;
         }
 
+        public short ReadShort()
+        {
+            short value = 0;
+            int count = 0;
+            while (count < 2)
+            {
+                short b = this.ReadInternal(8);
+                b <<= 8 * count;
+                value |= b;
+                count++;
+            }
+            return value;
+        }
+
+        public short ReadShort(int bitCount = 16)
+        {
+            if (bitCount <= 0)
+            {
+                return 0;
+            }
+            if (bitCount >= 16)
+            {
+                return this.ReadShort();
+            }
+            short value = 0;
+            int count = 0;
+            while (bitCount >= 8)
+            {
+                short b = this.ReadInternal(8);
+                b <<= 8 * count;
+                value |= b;
+                count++;
+                bitCount -= 8;
+            }
+            if (bitCount > 0)
+            {
+                short b = this.ReadInternal(bitCount);
+                b <<= 8 * count;
+                value |= b;
+            }
+            return value;
+        }
+
+        public byte ReadByte()
+            => this.ReadInternal(8);
+
+        public byte ReadByte(int bitCount = 8)
+        {
+            if (bitCount <= 0)
+            {
+                return 0;
+            }
+            if (bitCount >= 8)
+            {
+                return this.ReadInternal(8);
+            }
+            return this.ReadInternal(bitCount);
+        }
+
+        public bool ReadBool()
+            => this.ReadInternal(1) == 1;
     }
 }

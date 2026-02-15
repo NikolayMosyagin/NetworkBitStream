@@ -1,14 +1,10 @@
-﻿
-
-using System;
-
-namespace NetworkBitStreamTest
+﻿namespace NetworkBitStreamTest
 {
-    internal class ReferenceBitStream
+    internal class ReferenceBitWriter
     {
         private List<byte> _bytes;
         private int _bitHead;
-        internal ReferenceBitStream()
+        internal ReferenceBitWriter()
         {
             _bytes = new List<byte>();
         }
