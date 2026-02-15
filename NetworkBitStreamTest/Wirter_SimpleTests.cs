@@ -165,7 +165,7 @@ namespace NetworkBitStreamTest
             CollectionAssert.AreEqual(writer.ToArray(), result);
         }
 
-        private void Print(byte[] data)
+        public static void Print(byte[] data)
         {
             Console.Write($"{data.Length} {{ ");
             for (int i = 0; i < data.Length; i++)

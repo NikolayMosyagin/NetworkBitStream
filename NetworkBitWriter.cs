@@ -180,6 +180,8 @@
             int nSize = (nBitCapacity + 0x7) >> 0x3;
             var nBuffer = new byte[nSize];
             Array.Copy(_buffer, nBuffer, (_bitHead + 0x7) >> 0x3);
+            _buffer = nBuffer;
+            _bitCapacity = nBitCapacity;
         }
     }
 }
