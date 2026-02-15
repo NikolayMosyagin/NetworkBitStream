@@ -1,4 +1,5 @@
 ﻿using NetworkBitStream;
+using System.Text;
 
 namespace NetworkBitStreamTest
 {
@@ -165,6 +166,57 @@ namespace NetworkBitStreamTest
             CollectionAssert.AreEqual(writer.ToArray(), result);
         }
 
+        [TestMethod]
+        public void WriteUInt_Packed1()
+        {
+            var writer = new NetworkBitWriter();
+            writer.WritePackedUInt(345);
+            CollectionAssert.AreEqual(new byte[2] { 0b11011001, 0b00000010 }, writer.ToArray());
+        }
+
+        [TestMethod]
+        public void WriteUInt_Packed2()
+        {
+            var writer = new NetworkBitWriter();
+            writer.WritePackedUInt(89);
+            CollectionAssert.AreEqual(new byte[1] { 0b01011001 }, writer.ToArray());
+        }
+
+        [TestMethod]
+        public void WriteString_SmallString()
+        {
+            var writer = new NetworkBitWriter();
+            string value = "rqwsdkjkjbifofcdskf";
+            writer.WriteString(value);
+            var expected = new byte[20];
+            expected[0] = 0x13;
+            UTF8Encoding.UTF8.GetBytes(value, 0, value.Length, expected, 1);
+            CollectionAssert.AreEqual(expected, writer.ToArray());
+        }
+
+        [TestMethod]
+        public void WriteString_BigString()
+        {
+            const int size = 500;
+            var chars = new char[size];
+            var random = new Random();
+            for (int i = 0; i < size; i++)
+            {
+                chars[i] = (char)random.Next((int)char.MaxValue);
+            }
+            var writer = new NetworkBitWriter();
+            var value = new string(chars);
+            writer.WriteString(value);
+            int byteCount = UTF8Encoding.UTF8.GetByteCount(value);
+            var l = new List<byte>();
+            WritePackedUInt((uint)byteCount, l);
+            var expected = new byte[l.Count + byteCount];
+            l.CopyTo(expected, 0);
+            UTF8Encoding.UTF8.GetBytes(value, 0, value.Length, expected, l.Count);
+            CollectionAssert.AreEqual(expected, writer.ToArray());
+        }
+        
+
         public static void Print(byte[] data)
         {
             Console.Write($"{data.Length} {{ ");
@@ -174,6 +226,16 @@ namespace NetworkBitStreamTest
                 Console.Write(' ');
             }
             Console.Write('}');
+        }
+
+        internal static void WritePackedUInt(uint value, List<byte> buffer)
+        {
+            while (value >= 0x80)
+            {
+                buffer.Add((byte)(value | 0x80));
+                value >>= 7;
+            }
+            buffer.Add((byte)value);
         }
     }
 }
