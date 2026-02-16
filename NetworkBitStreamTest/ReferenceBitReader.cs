@@ -20,7 +20,7 @@
                 int bitNum = _bitHead % 8;
                 if (((_buffer[byteIndex] >> bitNum) & 1) == 1)
                 {
-                    value |= 1L << bitNum;
+                    value |= 1L << i;
                 }
                 _bitHead++;
             }

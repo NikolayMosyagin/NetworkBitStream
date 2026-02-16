@@ -1,4 +1,6 @@
-﻿namespace NetworkBitStream
+﻿using System.Text;
+
+namespace NetworkBitStream
 {
     public class NetworkBitReader
     {
@@ -192,5 +194,39 @@
 
         public bool ReadBool()
             => this.ReadInternal(1) == 1;
+
+        public uint ReadUIntPacked()
+        {
+            uint value = 0;
+            int count = 0;
+            bool cont = false;
+            do
+            {
+                uint v = this.ReadInternal(8);
+                cont = ((v >> 7) & 1) == 1;
+                v &= 0x7f;
+                value |= v << (7 * count);
+                count++;
+            } while (cont);
+            return value;
+        }
+
+        public string ReadString()
+        {
+            this.AlignToByte();
+            uint length = this.ReadUIntPacked();
+            if (length == 0)
+            {
+                return string.Empty;
+            }
+            string result = UTF8Encoding.UTF8.GetString(_buffer, _bitHead >> 3, (int)length);
+            _bitHead += (int)length * 8;
+            return result;
+        }
+
+        private void AlignToByte()
+        {
+            _bitHead = (_bitHead + 7) & ~7;
+        }
     }
 }
